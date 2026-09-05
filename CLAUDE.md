@@ -20,3 +20,5 @@ Do not commit fork changes to `master`. Sync it from upstream only.
 
 - When a PR merges into `eygraber`, the `build` workflow publishes a snapshot. The snapshot version comes from `VERSION_NAME` in [gradle.properties](/gradle.properties).
 - To release a version, run the `release` workflow on `eygraber` with `workflow_dispatch`. Its required `number` input selects the release in the current series. The series prefix is hardcoded in [release.yml](/.github/workflows/release.yml).
+
+Follow the repository guidance in [AGENTS.md](AGENTS.md).
