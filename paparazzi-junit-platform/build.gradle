@@ -3,5 +3,4 @@ apply plugin: 'com.vanniktech.maven.publish'
 
 dependencies {
   implementation libs.junit.platform.engine
-  implementation libs.junit.vintage.engine
 }
