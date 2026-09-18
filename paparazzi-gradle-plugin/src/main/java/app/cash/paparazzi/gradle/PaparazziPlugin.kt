@@ -50,7 +50,6 @@ import org.gradle.api.provider.ProviderFactory
 import org.gradle.api.reporting.ReportingExtension
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Delete
-import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet.TEST_SOURCE_SET_NAME
 import org.gradle.api.tasks.options.Option
@@ -63,7 +62,6 @@ import org.gradle.internal.operations.BuildOperationExecutor
 import org.gradle.internal.operations.BuildOperationRunner
 import org.gradle.internal.os.OperatingSystem
 import org.gradle.language.base.plugins.LifecycleBasePlugin.VERIFICATION_GROUP
-import org.gradle.process.CommandLineArgumentProvider
 import org.gradle.util.GradleVersion
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
@@ -304,22 +302,8 @@ public class PaparazziPlugin @Inject constructor(
         )
         jvmArgumentProviders.add(PaparazziAgentArgumentProvider(paparazziAgentFileCollection))
 
-        // Absolute paths passed via `systemProperties` (an @Input) would pollute the build-cache
-        // key and break relocatability. Supply them as @Internal JVM args instead (#1874); task
-        // content is tracked separately via the path-sensitive file inputs below.
-        val pathSystemProperties = project.objects.mapProperty(String::class.java, String::class.java)
-        pathSystemProperties.put(
-          "paparazzi.test.resources",
-          writeResourcesTask.flatMap { it.paparazziResources.asFile }.map { it.path }
-        )
-        pathSystemProperties.put("paparazzi.project.dir", projectDirectory.toString())
-        pathSystemProperties.put("paparazzi.build.dir", buildDirectory.map { it.toString() })
-        pathSystemProperties.put("paparazzi.report.dir", reportOutputDir.map { it.toString() })
-        pathSystemProperties.put("paparazzi.artifacts.cache.dir", gradleUserHomeDir.path)
-        jvmArgumentProviders.add(PaparazziSystemPropertiesArgumentProvider(pathSystemProperties))
-
-        inputs.property("paparazzi.test.record", isRecordRun)
-        inputs.property("paparazzi.test.verify", isVerifyRun)
+        inputs.property("paparazzi.record", isRecordRun)
+        inputs.property("paparazzi.verify", isVerifyRun)
         inputs.property("paparazzi.gradleProperties", paparazziGradlePropertiesProvider)
         inputs.property("paparazzi.layoutlib.version", NATIVE_LIB_VERSION)
 
@@ -363,6 +347,9 @@ public class PaparazziPlugin @Inject constructor(
           .withPropertyName("paparazzi.failures.dir")
           .optional()
 
+        // Hoisted: referencing the task from inside the action breaks configuration cache.
+        val paparazziResourcesFile = writeResourcesTask.flatMap { it.paparazziResources.asFile }
+
         doFirst {
           if (isVerifyRun.get()) failureDir.get().asFile.deleteRecursively()
           // Note: these are lazy properties that are not resolvable in the Gradle configuration phase.
@@ -375,9 +362,14 @@ public class PaparazziPlugin @Inject constructor(
           systemProperties["paparazzi.test.record"] = isRecordRun.get()
           systemProperties["paparazzi.test.record.overwriteOnMaxPercentDifference"] =
             overwriteOnMaxPercentDifferenceProvider.orNull == "true"
-          systemProperties["paparazzi.test.verify"] = isVerifyRun.get()
+          systemProperties["paparazzi.verify"] = isVerifyRun.get()
           systemProperties["paparazzi.snapshot.dir"] = snapshotOutputDir.get().asFile.absolutePath
           systemProperties["paparazzi.failures.dir"] = failureDir.get().asFile.absolutePath
+          systemProperties["paparazzi.resources"] = paparazziResourcesFile.get().path
+          systemProperties["paparazzi.project.dir"] = projectDirectory.toString()
+          systemProperties["paparazzi.build.dir"] = buildDirectory.get().toString()
+          systemProperties["paparazzi.report.dir"] = reportOutputDir.get().toString()
+          systemProperties["paparazzi.artifacts.cache.dir"] = gradleUserHomeDir.path
         }
 
         doLast {
@@ -852,16 +844,6 @@ internal class PaparazziAgentArgumentProvider(
   @get:Classpath val agentJar: FileCollection
 ) : CommandLineArgumentProvider {
   override fun asArguments(): Iterable<String> = listOf("-javaagent:${agentJar.singleFile.absolutePath}")
-}
-
-/** Passes absolute-path system properties as `-D` JVM args without adding them to the cache key (#1874). */
-internal class PaparazziSystemPropertiesArgumentProvider(
-  @get:Internal val systemProperties: Provider<Map<String, String>>
-) : CommandLineArgumentProvider {
-  override fun asArguments(): Iterable<String> =
-    systemProperties.get().entries
-      .sortedBy { it.key }
-      .map { (key, value) -> "-D$key=$value" }
 }
 
 private const val DEFAULT_COMPILE_SDK_VERSION = 36
