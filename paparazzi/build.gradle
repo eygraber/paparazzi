@@ -46,6 +46,7 @@ dependencies {
   compileOnlyAarAsJar libs.androidx.savedstate // Needed for setViewTreeSavedStateRegistryOwner
 
   implementation libs.asm
+  implementation libs.bytebuddy.core
   implementation libs.trove4j
   api libs.tools.common
   api libs.tools.layoutlib
