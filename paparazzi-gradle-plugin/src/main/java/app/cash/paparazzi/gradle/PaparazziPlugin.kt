@@ -845,7 +845,7 @@ internal class PaparazziAgentArgumentProvider(
   override fun asArguments(): Iterable<String> = listOf("-javaagent:${agentJar.singleFile.absolutePath}")
 }
 
-private const val DEFAULT_COMPILE_SDK_VERSION = 36
+private const val DEFAULT_COMPILE_SDK_VERSION = 37
 private const val ANDROID_KOTLIN_MULTIPLATFORM_LIBRARY_PLUGIN = "com.android.kotlin.multiplatform.library"
 private const val KOTLIN_MULTIPLATFORM_PLUGIN = "org.jetbrains.kotlin.multiplatform"
 private const val JAVA_CLASS_MAGIC = -0x35014542
