@@ -840,7 +840,7 @@ class PaparazziPluginTest {
       )
       .runFixture(fixtureRoot) { buildAndFail() }
 
-    assertThat(result.task(":testDebugUnitTest")).isNotNull()
+    assertThat(result.task(":testPaparazziDebug")).isNotNull()
 
     assertAttachmentPublished(
       fixtureRoot,
@@ -2049,7 +2049,7 @@ class PaparazziPluginTest {
     assertThat(File(fixtureRoot, "build/paparazzi/failures/debug/$deltaName").exists()).isTrue()
 
     val attachmentImage = Regex("""<img src="[^"]*${Regex.escape(deltaName)}"""")
-    val carrying = File(fixtureRoot, "build/reports/tests/testDebugUnitTest")
+    val carrying = File(fixtureRoot, "build/reports/tests/testPaparazziDebug")
       .walkTopDown()
       .filter { it.isFile && it.extension == "html" }
       .map { it.readText() }
