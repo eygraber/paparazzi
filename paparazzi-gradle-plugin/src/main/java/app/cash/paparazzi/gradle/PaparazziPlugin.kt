@@ -306,8 +306,8 @@ public class PaparazziPlugin @Inject constructor(
         )
         jvmArgumentProviders.add(PaparazziAgentArgumentProvider(paparazziAgentFileCollection))
 
-        inputs.property("paparazzi.record", isRecordRun)
-        inputs.property("paparazzi.verify", isVerifyRun)
+        inputs.property("paparazzi.test.record", isRecordRun)
+        inputs.property("paparazzi.test.verify", isVerifyRun)
         inputs.property("paparazzi.gradleProperties", paparazziGradlePropertiesProvider)
         inputs.property("paparazzi.layoutlib.version", NATIVE_LIB_VERSION)
 
@@ -366,10 +366,10 @@ public class PaparazziPlugin @Inject constructor(
           systemProperties["paparazzi.test.record"] = isRecordRun.get()
           systemProperties["paparazzi.test.record.overwriteOnMaxPercentDifference"] =
             overwriteOnMaxPercentDifferenceProvider.orNull == "true"
-          systemProperties["paparazzi.verify"] = isVerifyRun.get()
+          systemProperties["paparazzi.test.verify"] = isVerifyRun.get()
           systemProperties["paparazzi.snapshot.dir"] = snapshotOutputDir.get().asFile.absolutePath
           systemProperties["paparazzi.failures.dir"] = failureDir.get().asFile.absolutePath
-          systemProperties["paparazzi.resources"] = paparazziResourcesFile.get().path
+          systemProperties["paparazzi.test.resources"] = paparazziResourcesFile.get().path
           systemProperties["paparazzi.project.dir"] = projectDirectory.toString()
           systemProperties["paparazzi.build.dir"] = buildDirectory.get().toString()
           systemProperties["paparazzi.report.dir"] = reportOutputDir.get().toString()
