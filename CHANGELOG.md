@@ -2,10 +2,6 @@
 
 ## [Unreleased]
 
-### New
-* [Gradle Plugin] Android Gradle Plugin 9.1.0
-* [Gradle Plugin] Android Tools 32.1.0
-
 ### Fixed
 * Stop using terminally deprecated `sun.misc.Unsafe` memory-access methods, which newer JDKs warn on and will disallow; static `Build` fields are now made non-final at class load and set with plain reflection
 
