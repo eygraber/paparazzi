@@ -732,13 +732,11 @@ public class PaparazziSdk @JvmOverloads constructor(
     private const val MAX_FRAMES_PER_INSTANT = 10
 
     private val CHOREOGRAPHER_CALLBACKS_QUEUE by lazy {
-      ChoreographerCallbacks::class.java.getDeclaredField("mCallbacks").apply { isAccessible = true }
+      ChoreographerCallbacks::class.java.getFieldReflectively("mCallbacks")
     }
 
     private val CHOREOGRAPHER_CALLBACK_DUE_TIME by lazy {
-      Class.forName("${ChoreographerCallbacks::class.java.name}\$Callback")
-        .getDeclaredField("mDueTime")
-        .apply { isAccessible = true }
+      Class.forName("${ChoreographerCallbacks::class.java.name}\$Callback").getFieldReflectively("mDueTime")
     }
 
     private val hasComposeRuntime: Boolean = isPresentInClasspath(
