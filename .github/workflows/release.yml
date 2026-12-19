@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       number:
-        description: 'The release number in the 2.0.0-alpha05.X series (e.g. 2 releases 2.0.0-alpha05.2).'
+        description: 'The release number in the 2.0.0-alpha06.X series (e.g. 2 releases 2.0.0-alpha06.2).'
         required: true
         type: string
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false -Dkotlin.incremental=false"
-  RELEASE_VERSION: 2.0.0-alpha05.${{ inputs.number }}
+  RELEASE_VERSION: 2.0.0-alpha06.${{ inputs.number }}
 
 jobs:
   release:
