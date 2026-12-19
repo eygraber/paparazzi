@@ -47,7 +47,6 @@ dependencies {
 
   implementation libs.asm
   implementation libs.bytebuddy.core
-  implementation libs.trove4j
   api libs.tools.common
   api libs.tools.layoutlib
   api libs.tools.layoutlib.api
