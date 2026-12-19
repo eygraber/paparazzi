@@ -169,14 +169,14 @@ public class PaparazziSdk @JvmOverloads constructor(
   public fun prepare() {
     RenderSizingState.reset()
 
-    val layoutlibCallback =
-      PaparazziCallback(logger, environment.packageName, environment.resourcePackageNames)
-    layoutlibCallback.initResources()
-
     if (!isInitialized) {
       initializationFailure?.let {
         throw IllegalStateException("Paparazzi initialization failed earlier in this test process", it)
       }
+      // Later sessions copy sessionParamsBuilder, which keeps this callback.
+      val layoutlibCallback =
+        PaparazziCallback(logger, environment.packageName, environment.resourcePackageNames)
+      layoutlibCallback.initResources()
       val newRenderer = Renderer(environment, layoutlibCallback, logger)
       try {
         sessionParamsBuilder = newRenderer.prepare()
