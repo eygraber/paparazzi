@@ -410,9 +410,15 @@ class PaparazziPluginTest {
 
     // check to avoid plugin regressions that might affect Gradle's configuration caching
     // https://docs.gradle.org/current/userguide/configuration_cache.html
-    gradleRunner
+    val result = gradleRunner
       .withArguments("testDebug", "--configuration-cache", "--stacktrace")
       .runFixture(fixtureRoot) { build() }
+
+    assertThat(result.task(":doDebugAssetGen")).isNotNull()
+
+    val resourcesFile = File(fixtureRoot, "build/intermediates/paparazzi/debug/resources.json")
+    val config = resourcesFile.loadConfig()
+    assertThat(config.projectAssetDirs).contains("build/generated/assets/doDebugAssetGen")
   }
 
   @Test
